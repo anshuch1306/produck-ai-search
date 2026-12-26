@@ -38,18 +38,31 @@ function App() {
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
-  const handleSearch = (e) => {
+  const handleSearch = async (e) => {
     e.preventDefault()
-    if (!query.trim()) return
+
+    if (!query.trim()) {
+      setError('Please enter a research query.')
+      return
+    }
+
+    setError('')
     setLoading(true)
     setSearched(false)
 
-    setTimeout(() => {
-      setLoading(false)
+    try {
+      // Temporary demo loading until backend is connected
+      await new Promise((resolve) => setTimeout(resolve, 1200))
+
       setSearched(true)
-    }, 1200)
+    } catch {
+      setError('Something went wrong. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -148,12 +161,17 @@ function App() {
                     <SlidersHorizontal size={14} /> Filters
                   </button>
                 </div>
-                <button type="submit" disabled={!query.trim() || loading} className="flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 px-5 py-2.5 text-sm font-semibold">
+                <button type="submit" disabled={loading} className="flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 px-5 py-2.5 text-sm font-semibold">
                   {loading ? 'Researching...' : 'Search'} <ArrowRight size={16} />
                 </button>
               </div>
             </div>
           </form>
+          {error && (
+            <p className="mt-3 px-3 text-sm text-red-400">
+              {error}
+            </p>
+          )}
 
           {loading && (
             <div className="text-center py-16">
