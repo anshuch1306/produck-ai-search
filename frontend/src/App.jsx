@@ -41,6 +41,12 @@ function App() {
   const [error, setError] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [expandedSource, setExpandedSource] = useState(null)
+  const [showSourceOptions, setShowSourceOptions] = useState(false)
+  const [selectedSource, setSelectedSource] = useState('All sources')
+  const [showFilters, setShowFilters] = useState(false)
+  const [sortBy, setSortBy] = useState('Relevance')
+  const [dateFilter, setDateFilter] = useState('Any time')
+
 
   const handleSearch = async (e) => {
     e.preventDefault()
@@ -164,12 +170,91 @@ function App() {
               />
               <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1">
                 <div className="flex items-center gap-2">
-                  <button type="button" className="flex items-center gap-2 text-xs text-slate-400 border border-white/[0.08] rounded-lg px-3 py-2">
-                    <Globe size={14} /> Web sources <ChevronDown size={13} />
-                  </button>
-                  <button type="button" className="hidden sm:flex items-center gap-2 text-xs text-slate-400 border border-white/[0.08] rounded-lg px-3 py-2">
-                    <SlidersHorizontal size={14} /> Filters
-                  </button>
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowSourceOptions(!showSourceOptions)}
+                      className="flex items-center gap-2 text-xs text-slate-400 border border-white/[0.08] rounded-lg px-3 py-2"
+                    >
+                      <Globe size={14} />
+                      {selectedSource}
+                      <ChevronDown size={13} />
+                    </button>
+
+                    {showSourceOptions && (
+                      <div className="absolute top-full left-0 mt-2 w-44 rounded-xl border border-white/10 bg-[#111622] shadow-xl z-50 p-2">
+                        {['All sources', 'Documentation', 'Research papers', 'GitHub'].map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() => {
+                              setSelectedSource(option)
+                              setShowSourceOptions(false)
+                            }}
+                            className={`w-full text-left px-3 py-2 rounded-lg text-xs transition ${selectedSource === option
+                              ? 'bg-violet-500/20 text-violet-300'
+                              : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                              }`}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative hidden sm:block">
+                    <button
+                      type="button"
+                      onClick={() => setShowFilters(!showFilters)}
+                      className="flex items-center gap-2 text-xs text-slate-400 border border-white/[0.08] rounded-lg px-3 py-2"
+                    >
+                      <SlidersHorizontal size={14} /> Filters
+                      <ChevronDown size={13} />
+                    </button>
+
+                    {showFilters && (
+                      <div className="absolute top-full left-0 mt-2 w-56 rounded-xl border border-white/10 bg-[#111622] shadow-xl z-50 p-4">
+
+                        <p className="text-xs font-semibold text-white mb-2">
+                          Sort by
+                        </p>
+
+                        <select
+                          value={sortBy}
+                          onChange={(e) => setSortBy(e.target.value)}
+                          className="w-full bg-[#080b12] border border-white/10 rounded-lg p-2 text-xs text-slate-300 outline-none"
+                        >
+                          <option>Relevance</option>
+                          <option>Newest first</option>
+                          <option>Oldest first</option>
+                        </select>
+
+                        <p className="text-xs font-semibold text-white mt-4 mb-2">
+                          Publication date
+                        </p>
+
+                        <select
+                          value={dateFilter}
+                          onChange={(e) => setDateFilter(e.target.value)}
+                          className="w-full bg-[#080b12] border border-white/10 rounded-lg p-2 text-xs text-slate-300 outline-none"
+                        >
+                          <option>Any time</option>
+                          <option>Past 24 hours</option>
+                          <option>Past week</option>
+                          <option>Past month</option>
+                          <option>Past year</option>
+                        </select>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowFilters(false)}
+                          className="w-full mt-4 bg-violet-600 hover:bg-violet-500 rounded-lg py-2 text-xs font-semibold text-white"
+                        >
+                          Apply filters
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <button type="submit" disabled={loading} className="flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-40 px-5 py-2.5 text-sm font-semibold">
                   {loading ? 'Researching...' : 'Search'} <ArrowRight size={16} />
