@@ -1,5 +1,5 @@
 const TAVILY_API_URL = "https://api.tavily.com/search";
-const { getTrustScore } = require("../utils/trust-score");
+
 async function searchWithTavily(query) {
     const apiKey = process.env.TAVILY_API_KEY;
 
@@ -19,7 +19,8 @@ async function searchWithTavily(query) {
             topic: "general",
             max_results: 10,
             include_answer: false,
-            include_raw_content: false
+            include_raw_content: false,
+            include_published_date: true
         })
     });
 
