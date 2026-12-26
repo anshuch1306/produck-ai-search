@@ -40,6 +40,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [expandedSource, setExpandedSource] = useState(null)
 
   const handleSearch = async (e) => {
     e.preventDefault()
@@ -79,7 +80,16 @@ function App() {
             </div>
           </div>
 
-          <button onClick={() => { setQuery(''); setSearched(false) }} className="flex items-center justify-center gap-2 w-full rounded-xl bg-violet-600 hover:bg-violet-500 py-3 text-sm font-semibold mb-8">
+          <button
+            onClick={() => {
+              setQuery('')
+              setSearched(false)
+              setError('')
+              setLoading(false)
+              setExpandedSource(null)
+            }}
+            className="flex items-center justify-center gap-2 w-full rounded-xl bg-violet-600 hover:bg-violet-500 py-3 text-sm font-semibold mb-8"
+          >
             <Plus size={17} /> New Research
           </button>
 
@@ -222,23 +232,74 @@ function App() {
               </div>
               <div className="space-y-3">
                 {sampleSources.map((source, index) => (
-                  <article key={source.url} className="rounded-xl border border-white/[0.08] bg-[#111622] p-5 hover:border-violet-500/30 transition">
+                  <article
+                    key={source.url}
+                    onClick={() =>
+                      setExpandedSource(
+                        expandedSource === index ? null : index
+                      )
+                    }
+                    className="rounded-xl border border-white/[0.08] bg-[#111622] p-5 hover:border-violet-500/30 transition cursor-pointer"
+                  >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-lg bg-violet-500/10 text-violet-300 flex items-center justify-center"><Globe size={17} /></div>
+                        <div className="w-9 h-9 rounded-lg bg-violet-500/10 text-violet-300 flex items-center justify-center">
+                          <Globe size={17} />
+                        </div>
+
                         <div>
                           <h5 className="font-semibold text-sm">{source.name}</h5>
                           <p className="text-xs text-slate-500 mt-1">{source.url}</p>
                         </div>
                       </div>
-                      <span className="text-xs text-emerald-400 bg-emerald-400/10 rounded-md px-2.5 py-1">{source.score} match</span>
+
+                      <span className="text-xs text-emerald-400 bg-emerald-400/10 rounded-md px-2.5 py-1">
+                        {source.score} match
+                      </span>
                     </div>
-                    <p className="text-sm text-slate-400 leading-relaxed mt-4">{source.description}</p>
+
+                    <p className="text-sm text-slate-400 leading-relaxed mt-4">
+                      {source.description}
+                    </p>
+
                     <div className="flex flex-wrap items-center gap-4 mt-4 pt-4 border-t border-white/[0.06] text-xs text-slate-500">
                       <span>{source.type}</span>
-                      <span className="flex items-center gap-1"><Clock3 size={13} /> {source.date}</span>
-                      <span className="ml-auto text-violet-300 flex items-center gap-1">Source #{index + 1} <ExternalLink size={13} /></span>
+
+                      <span className="flex items-center gap-1">
+                        <Clock3 size={13} /> {source.date}
+                      </span>
+
+                      <span className="ml-auto text-violet-300 flex items-center gap-1">
+                        Source #{index + 1}
+                        <ExternalLink size={13} />
+                      </span>
                     </div>
+
+                    {expandedSource === index && (
+                      <div className="mt-4 pt-4 border-t border-white/[0.06]">
+                        <p className="text-xs font-semibold text-violet-300 mb-2">
+                          Source Details
+                        </p>
+
+                        <p className="text-sm text-slate-400">
+                          Website: {source.name}
+                        </p>
+
+                        <p className="text-sm text-slate-400 mt-1">
+                          Relevance: {source.score}
+                        </p>
+
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-2 mt-3 text-sm text-violet-300 hover:text-violet-200"
+                        >
+                          Visit source <ExternalLink size={14} />
+                        </a>
+                      </div>
+                    )}
                   </article>
                 ))}
               </div>
