@@ -5,9 +5,12 @@ const cors = require("cors");
 require("dotenv").config();
 
 const app = express();
-
+const findRoutes = require("./routes/find.routes");
+const inspectRoutes = require("./routes/inspect.routes");
 app.use(cors());
 app.use(express.json());
+app.use("/find", findRoutes);
+app.use("/inspect", inspectRoutes);
 
 app.get("/", (req, res) => {
     res.status(200).json({
